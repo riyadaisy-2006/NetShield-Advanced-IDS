@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NetShield Network Intrusion Detection and Prevention Dashboard">
+    <title>NetShield | Security Operations Center</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">N</div>
+                <div>
+                    <h2>NetShield</h2>
+                    <span>SECURITY CENTER</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="#overview" class="nav-link active">
+                    <span>▦</span> Overview
+                </a>
+
+                <a href="#threats" class="nav-link">
+                    <span>◈</span> Threat Events
+                </a>
+
+                <a href="#monitoring" class="nav-link">
+                    <span>⌁</span> Network Monitoring
+                </a>
+
+                <a href="#prevention" class="nav-link">
+                    <span>⛨</span> Prevention
+                </a>
+
+                <p class="nav-heading">SYSTEM</p>
+
+                <a href="#activity" class="nav-link">
+                    <span>◷</span> System Activity
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-dot"></div>
+                <span>Local Security System</span>
+            </div>
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP HEADER -->
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Security Operations / Overview</p>
+                    <h1>Security Dashboard</h1>
+                </div>
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span id="system-status">Connecting...</span>
+                </div>
+            </header>
+
+
+            <!-- OVERVIEW -->
+            <section id="overview" class="dashboard-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Security Overview</h2>
+                        <p>Monitor your network security activity.</p>
+                    </div>
+
+                    <button class="refresh-button" id="refresh-btn">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+
+                <!-- SUMMARY CARDS -->
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-label">Total Security Events</div>
+                        <div class="stat-value" id="total-events">0</div>
+                        <div class="stat-description">Recorded incidents</div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-label">High Threats</div>
+                        <div class="stat-value danger" id="high-threats">0</div>
+                        <div class="stat-description">High and critical severity</div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-label">Packets Processed</div>
+                        <div class="stat-value" id="packets-processed">0</div>
+                        <div class="stat-description">Observed network packets</div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-label">Simulated Blocks</div>
+                        <div class="stat-value" id="blocked-count">0</div>
+                        <div class="stat-description">IPs in simulation list</div>
+                    </article>
+
+                </div>
+            </section>
+
+
+            <!-- MONITORING -->
+            <section id="monitoring" class="dashboard-section panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Network Monitoring</h2>
+                        <p>Authorized network traffic monitoring controls.</p>
+                    </div>
+
+                    <span class="mode-badge">OBSERVATION MODE</span>
+                </div>
+
+                <div class="monitor-controls">
+                    <div>
+                        <strong id="monitor-status">Monitoring stopped</strong>
+                        <p id="packet-description">
+                            Start monitoring to observe network packets.
+                        </p>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="start-monitor" class="primary-button">
+                            Start Monitoring
+                        </button>
+
+                        <button id="stop-monitor" class="secondary-button">
+                            Stop Monitoring
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- THREAT CHART -->
+            <section id="threats" class="dashboard-section panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Threat Analysis</h2>
+                        <p>Security events grouped by severity.</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="threat-chart"></canvas>
+                </div>
+            </section>
+
+
+            <!-- SECURITY EVENTS -->
+            <section id="activity" class="dashboard-section panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Security Events</h2>
+                        <p>Latest recorded network security incidents.</p>
+                    </div>
+
+                    <button id="sync-alerts" class="secondary-button">
+                        Sync Alerts
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Source IP</th>
+                                <th>Protocol</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Time (UTC)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="events-table">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    No security events recorded yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- PREVENTION -->
+            <section id="prevention" class="dashboard-section panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>IP Prevention Management</h2>
+                        <p>Manage simulated IP blocking entries.</p>
+                    </div>
+
+                    <span class="mode-badge warning-badge">
+                        SIMULATION ONLY
+                    </span>
+                </div>
+
+                <form id="block-ip-form" class="prevention-form">
+                    <input
+                        type="text"
+                        id="ip-address"
+                        placeholder="Enter IP address"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="block-reason"
+                        placeholder="Reason for blocking"
+                        required
+                    >
+
+                    <button type="submit" class="primary-button">
+                        Add Simulated Block
+                    </button>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Reason</th>
+                                <th>Created At</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="blocked-ips-table">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    No simulated blocks.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>NetShield v1.0.0 | Network Intrusion Detection and Prevention System</p>
+                <p>Authorized monitoring only • Firewall modification disabled</p>
+            </footer>
+
+        </main>
+    </div>
+</body>
+</html>
